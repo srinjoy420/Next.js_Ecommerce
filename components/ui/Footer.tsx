@@ -25,7 +25,7 @@ const Footer = () => {
         </div>
         </div>
         <div>
-            <p>&copy ; {new Date().getFullYear()} shopMart All</p>
+            <p>&copy ;  shopMart All</p>
         </div>
     </footer>
   )
