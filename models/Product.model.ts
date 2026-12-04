@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
 
-const productSchema=new mongoose.Schema({
+const productSchema = new mongoose.Schema({
     name: {
         type: String,
         required: [true, 'Product name is required'],
@@ -14,19 +14,19 @@ const productSchema=new mongoose.Schema({
         trim: true,
         lowercase: true,
     },
-     description: {
+    description: {
         type: String,
         required: [true, 'Description is required'],
         trim: true,
         minlength: [10, 'Description must be at least 10 characters'],
         maxLength: [5000, 'Description cannot be more than 5000 characters']
     },
-     price: {
+    price: {
         type: Number,
         required: [true, 'Price is required'],
         min: [0, 'Price cannot be negative'],
     },
-     images: {
+    images: {
         type: [String],
         required: [true, 'Images are required'],
         default: []
@@ -35,18 +35,18 @@ const productSchema=new mongoose.Schema({
         type: String,
         required: [true, 'Category is required']
     },
-     brand: {
+    brand: {
         type: String,
         default: "",
         trim: true,
         lowercase: true
     },
-     comparePrice: {
+    comparePrice: {
         type: Number,
         min: [0, "Cannot be negative"],
         default: 0,
     },
-     stock: {
+    stock: {
         type: Number,
         required: true,
         min: [0, "Cannot be negative"],
@@ -64,7 +64,8 @@ const productSchema=new mongoose.Schema({
             default: 0,
         },
     },
-     isActive: {
+
+    isActive: {
         type: Boolean,
         default: true,
     },
@@ -85,4 +86,36 @@ const productSchema=new mongoose.Schema({
         default: {}
     }
 
-},{timestamps:true,toJSON:{virtuals:true},toObject:{virtuals:true}})
+
+}, { timestamps: true, toJSON: { virtuals: true }, toObject: { virtuals: true } })
+
+
+productSchema.index({ slug: 1 })
+
+productSchema.index({ category: 1 })
+
+productSchema.index({ brand: 1 })
+
+productSchema.index({ isFeatured: 1 })
+productSchema.index({ isActive: 1 })
+
+productSchema.index({ 'ratings.average': -1 })
+
+productSchema.index({ isActive: 1, category: 1 })
+productSchema.index({ isActive: 1, brand: 1 })
+
+productSchema.index({ price: 1 })
+
+productSchema.index({ name: 'text', description: 'text', tags: 'text' })
+
+productSchema.virtual('discountPercentage').get(function () {
+    if (!this.comparePrice || this.comparePrice < this.price) return 0
+    if (this.comparePrice && this.comparePrice > 0) {
+        return Math.round(((this.comparePrice - this.price) / this.comparePrice) * 100)
+    }
+    return 0
+})
+
+const Product = mongoose.models.Product || mongoose.model('Product', productSchema)
+
+export default Product
